@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import hmac
+import os
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
 router = APIRouter()
@@ -97,7 +99,28 @@ def process_message(prompt: str) -> dict[str, Any]:
 
 
 @router.post("/chat")
-def chat(request: ChatRequest) -> dict[str, Any]:
+def chat(
+    request: ChatRequest,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    # Fail closed: never expose the command-capable chat pipeline without a
+    # configured secret. Configure JARVIS_CHAT_API_TOKEN before deployment.
+    expected_token = os.getenv("JARVIS_CHAT_API_TOKEN", "").strip()
+    if not expected_token:
+        raise HTTPException(
+            status_code=503,
+            detail="Chat API authentication is not configured",
+        )
+
+    scheme, separator, supplied_token = (authorization or "").partition(" ")
+    if (
+        not separator
+        or scheme.lower() != "bearer"
+        or not supplied_token
+        or not hmac.compare_digest(supplied_token.strip(), expected_token)
+    ):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
     try:
         return process_message(request.prompt)
     except Exception as exc:
