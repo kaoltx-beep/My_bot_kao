@@ -3,7 +3,7 @@
 Last inspected: 2026-12-01  
 Repository: `kaoltx-beep/My_bot_kao`  
 Canonical branch: `main`  
-Observed main head: `7fdf2c3ea94591067fd4293cd3b460439d7058f4`  
+Updated after skill integration; see the latest `main` commit for the current head SHA.  
 Observed commit date: 2026-11-08
 
 ## What is in this repository
@@ -17,12 +17,14 @@ The inspected Git tree contains 317 entries: 279 Python files, 15 Markdown files
 | `tools/` | File, code, Git, memory, backup, approval, and rollback tools |
 | `developer/`, `developer_mode*.py` | Developer mode, code analysis, patching, and test helpers |
 | `docs/` | Project context, architecture, rules, status, deployment, changelog, and task notes |
+| `skills/` | Version-controlled agent skills and installation/discovery guidance |
 | `tests/` | Unit and integration tests |
 | `.github/workflows/` | GitHub Actions checks |
 | `.env.example`, `config.py`, `requirements.txt`, `Procfile`, `railway.json` | Environment-variable template, runtime configuration, dependencies, and deployment entry points |
 
 ## Important findings
-- No `SKILL.md` or `skills/` directory was present in the inspected tree. Skills must not be assumed to exist in this repository until added and verified.
+- Added `skills/jarvis-core-workflow/SKILL.md` as the mandatory shared operating skill, plus `skills/README.md` with install/load and runtime-discovery instructions. `AGENTS.md` requires this skill at the start of relevant work.
+- A skill file in GitHub is the canonical source; it is not proof that OpenCode or another runtime has loaded it. Verify each device/runtime separately and restart the relevant OpenCode session after installation.
 - The root tree contains gitlinks named `My_bot_kao` and `My_bot_kao_new`. The inspected root tree did not contain a `.gitmodules` file, so their source URLs and safe update procedure are not established. Do not fetch or replace these submodules by guessing.
 - The existing project notes are older than this inspection. For example, `docs/CURRENT_TASK.md` says the dashboard-authentication task was 100% complete as of 2026-07-17. Treat project notes as historical context and verify current code/tests before relying on them.
 - The GitHub Actions workflow uses Python 3.11, compiles selected modules, and runs unittest discovery. It also runs MCP SDK integration tests in a separate virtual environment.
